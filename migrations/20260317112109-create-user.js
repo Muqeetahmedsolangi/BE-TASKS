@@ -26,12 +26,26 @@ module.exports = {
         allowNull: false,
         comment: "Hashed password"
       },
+
+      // ✅ RBAC FIELD
       role: {
-        type: Sequelize.ENUM('user','admin'),
+        type: Sequelize.ENUM('user', 'admin'),
         allowNull: false,
         defaultValue: 'user',
-        comment: "Role of the user"
+        comment: "Role of the user (RBAC)"
       },
+
+      is_active: { 
+        type: Sequelize.BOOLEAN,
+        defaultValue: true,
+        allowNull: false,
+      },
+      is_deleted: { 
+        type: Sequelize.BOOLEAN,
+        defaultValue: false,
+        allowNull: false,
+      },
+
       created_at: {
         type: Sequelize.DATE,
         allowNull: false,
@@ -44,7 +58,6 @@ module.exports = {
       }
     });
 
-    // Email index
     await queryInterface.addIndex('users', ['email'], {
       name: 'idx_users_email'
     });

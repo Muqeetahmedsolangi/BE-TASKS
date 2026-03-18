@@ -4,7 +4,6 @@ const { Model } = require('sequelize');
 module.exports = (sequelize, DataTypes) => {
   class User extends Model {
     static associate(models) {
-      // User can create many movies
       User.hasMany(models.Movie, {
         foreignKey: 'userId',
         as: 'movies',
@@ -22,6 +21,12 @@ module.exports = (sequelize, DataTypes) => {
         primaryKey: true,
         allowNull: false,
       },
+
+      name: {
+        type: DataTypes.STRING,
+        allowNull: false,
+      },
+
       email: {
         type: DataTypes.STRING,
         allowNull: false,
@@ -30,16 +35,29 @@ module.exports = (sequelize, DataTypes) => {
           isEmail: true,
         },
       },
-      name: {
+
+      password: {
         type: DataTypes.STRING,
         allowNull: false,
       },
+
+      // ✅ RBAC FIELD (IMPORTANT)
+      role: {
+        type: DataTypes.ENUM('user', 'admin'),
+        allowNull: false,
+        defaultValue: 'user',
+        validate: {
+          isIn: [['user', 'admin']],
+        },
+      },
+
       isActive: {
         type: DataTypes.BOOLEAN,
         defaultValue: true,
         allowNull: false,
         field: 'is_active',
       },
+
       isDeleted: {
         type: DataTypes.BOOLEAN,
         defaultValue: false,

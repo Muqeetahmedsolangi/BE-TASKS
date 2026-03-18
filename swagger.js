@@ -1,6 +1,8 @@
-// swagger.js
 const swaggerJsdoc = require('swagger-jsdoc');
 const swaggerUi = require('swagger-ui-express');
+
+const port = process.env.PORT || 3000;
+const baseUrl = process.env.SWAGGER_SERVER_URL || `http://localhost:${port}`;
 
 const options = {
   definition: {
@@ -8,21 +10,49 @@ const options = {
     info: {
       title: 'Movie App API',
       version: '1.0.0',
-      description: 'API documentation for Users and Movies',
+      description: 'API documentation for Users and Movies with RBAC (Admin/User)',
     },
-    servers: [{ url: 'http://localhost:3000' }],
+    servers: [
+      {
+        url: baseUrl,
+        description: 'Current server',
+      },
+    ],
     components: {
       securitySchemes: {
-        bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' },
+        bearerAuth: {
+          type: 'http',
+          scheme: 'bearer',
+          bearerFormat: 'JWT',
+          description: 'Enter JWT token like: Bearer <token>',
+        },
       },
     },
-    security: [{ bearerAuth: [] }],
+    security: [
+      {
+        bearerAuth: [],
+      },
+    ],
   },
-  apis: ['./routes/*.js', './controllers/*.js'], // Files to scan for annotations
+  apis: ['./routes/*.js', './controller/*.js'],
 };
 
 const specs = swaggerJsdoc(options);
 
 module.exports = (app) => {
-  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(specs));
+  app.get('/api-docs.json', (req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    res.send(specs);
+  });
+
+  app.use(
+    '/api-docs',
+    swaggerUi.serve,
+    swaggerUi.setup(specs, {
+      explorer: true,
+      swaggerOptions: {
+        url: '/api-docs.json',
+      },
+    })
+  );
 };
